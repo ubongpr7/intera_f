@@ -45,7 +45,7 @@ type ProductSetupStep = {
 
 const displayCount = (value: number | undefined, isLoading: boolean) => {
   if (isLoading) {
-    return "..."
+    return "…"
   }
 
   return value ?? 0
@@ -160,7 +160,7 @@ export default function ProductPage() {
       {setupGuideAvailable && showSetupGuide ? <aside className="space-y-4 lg:sticky lg:top-24 lg:self-start">
         <Card className="border-gray-200 shadow-sm">
           <CardHeader className="p-5 text-left text-inherit">
-            <div className="inline-flex w-fit items-center gap-2 rounded-full border border-blue-200 bg-blue-50 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-blue-700">
+            <div className="inline-flex w-fit items-center gap-2 rounded-full border border-blue-200 bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">
               <ShoppingBag className="h-3.5 w-3.5" />
               Product setup
             </div>
@@ -173,7 +173,7 @@ export default function ProductPage() {
             {nextProductStep ? (
               <a
                 href={`#${nextProductStep.id}`}
-                className="flex w-full items-center justify-between rounded-xl bg-blue-600 px-4 py-3 text-sm font-semibold text-gray-50 transition-colors hover:bg-blue-700"
+                    className="flex w-full items-center justify-between rounded-xl bg-blue-600 px-4 py-3 text-sm font-semibold text-gray-50 transition-colors active:translate-y-px focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 hover:bg-blue-700"
               >
                 Continue with {nextProductStep.title}
                 <ArrowRight className="h-4 w-4" />
@@ -295,9 +295,9 @@ export default function ProductPage() {
                     {showSetupGuide ? "Hide setup guide" : "Show setup guide"}
                   </Button>
                 ) : null}
-                <Button variant="outline" onClick={handleExportCatalog} disabled={isExportingProducts}>
+                <Button variant="outline" onClick={handleExportCatalog} disabled={isExportingProducts} className="disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
                   <Download className="mr-2 h-4 w-4" />
-                  {isExportingProducts ? "Exporting..." : "Export catalog CSV"}
+                  {isExportingProducts ? "Exporting…" : "Export catalog CSV"}
                 </Button>
               </div>
             </div>
@@ -305,7 +305,7 @@ export default function ProductPage() {
           <CardContent className="grid gap-4 p-6 md:grid-cols-2 xl:grid-cols-4">
             <div className="rounded-2xl border border-gray-200 bg-gray-50 p-4">
               <div className="flex items-center justify-between">
-                <p className="text-xs font-medium uppercase tracking-wide text-gray-500">Products</p>
+                <p className="text-xs font-medium text-gray-500">Products</p>
                 <PackageSearch className="h-4 w-4 text-gray-400" />
               </div>
               <div className="mt-3 text-3xl font-semibold text-gray-900">{displayCount(productCount, loadingProducts || loadingDashboard)}</div>
@@ -313,7 +313,7 @@ export default function ProductPage() {
             </div>
             <div className="rounded-2xl border border-gray-200 bg-gray-50 p-4">
               <div className="flex items-center justify-between">
-                <p className="text-xs font-medium uppercase tracking-wide text-gray-500">Variants</p>
+                <p className="text-xs font-medium text-gray-500">Variants</p>
                 <Layers3 className="h-4 w-4 text-gray-400" />
               </div>
               <div className="mt-3 text-3xl font-semibold text-gray-900">
@@ -323,7 +323,7 @@ export default function ProductPage() {
             </div>
             <div className="rounded-2xl border border-gray-200 bg-gray-50 p-4">
               <div className="flex items-center justify-between">
-                <p className="text-xs font-medium uppercase tracking-wide text-gray-500">POS-ready</p>
+                <p className="text-xs font-medium text-gray-500">POS-ready</p>
                 <ScanBarcode className="h-4 w-4 text-gray-400" />
               </div>
               <div className="mt-3 text-3xl font-semibold text-gray-900">{displayCount(posReadyProducts, loadingProducts)}</div>
@@ -333,11 +333,11 @@ export default function ProductPage() {
             </div>
             <div className="rounded-2xl border border-gray-200 bg-gray-50 p-4">
               <div className="flex items-center justify-between">
-                <p className="text-xs font-medium uppercase tracking-wide text-gray-500">Avg. price</p>
+                <p className="text-xs font-medium text-gray-500">Avg. price</p>
                 <Tag className="h-4 w-4 text-gray-400" />
               </div>
               <div className="mt-3 text-3xl font-semibold text-gray-900">
-                {loadingDashboard ? "..." : formatCurrencyCompact(currencyCode, averagePrice)}
+                {loadingDashboard ? "…" : formatCurrencyCompact(currencyCode, averagePrice)}
               </div>
               <p className="mt-2 text-sm text-gray-600">
                 {totalAlerts > 0 ? `${totalAlerts} stock or catalog alerts need review.` : "No product stock alerts at the moment."}
@@ -501,7 +501,7 @@ export default function ProductPage() {
             </div>
 
             <div className="rounded-3xl border border-gray-200 bg-white p-5 shadow-sm">
-              <div className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-gray-500">
+              <div className="flex items-center gap-2 text-sm font-semibold text-gray-500">
                 <ShoppingBag className="h-4 w-4 text-blue-600" />
                 Continue with a product
               </div>

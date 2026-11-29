@@ -35,6 +35,13 @@ import {
   X,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  CarouselNext,
+  CarouselPrevious,
+} from "@/components/ui/carousel";
 // import { Skeleton } from "@/components/ui/skeleton";
 // import { useGetSubscriptionPlansQuery } from "@/redux/features/payment/paymentAPISlice";
 import { useAppSelector } from "@/redux/store";
@@ -217,6 +224,33 @@ const workflowSteps = [
     title: "Scale with intelligence",
     description:
       "Use realtime analytics, workspace agents, and offline operational intelligence to identify risks and guide decisions.",
+  },
+];
+
+const fieldStories = [
+  {
+    title: "Know what is moving",
+    description: "Give receiving and inventory teams a clearer view of stock as it enters, moves through, and leaves the business.",
+    image: "/landing/interaims-context/inventory-operations.png",
+    alt: "Inventory manager reviewing stock in a retail stockroom",
+  },
+  {
+    title: "Keep checkout moving",
+    description: "Support the people serving customers with dependable POS workflows, even when connectivity is not perfect.",
+    image: "/landing/interaims-context/pos-operations-customer.png",
+    alt: "Customer completing a purchase at a retail checkout while a cashier scans a product",
+  },
+  {
+    title: "See every location",
+    description: "Bring store, warehouse, and management decisions into one operational view as the business grows.",
+    image: "/landing/interaims-context/multi-location.png",
+    alt: "Business owner reviewing operations across multiple locations",
+  },
+  {
+    title: "Investigate with confidence",
+    description: "Turn stock, sales, and audit activity into evidence your team can understand and act on.",
+    image: "/landing/interaims-context/audit-ai.png",
+    alt: "Operations team reviewing inventory audit information",
   },
 ];
 
@@ -644,7 +678,7 @@ function DemoWidgetView({ widget }: { widget?: DemoWidget }) {
       <div className="mt-3 grid gap-2 sm:grid-cols-3">
         {widget.items.map((item) => (
           <div key={item.label} className="rounded-xl border border-blue-100 bg-blue-50/70 p-3">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-blue-700">{item.label}</p>
+            <p className="text-[10px] font-semibold text-blue-700">{item.label}</p>
             <p className="mt-1 text-lg font-semibold text-gray-900">{item.value}</p>
             <p className="mt-1 text-[11px] text-gray-500">{item.helper}</p>
           </div>
@@ -656,7 +690,7 @@ function DemoWidgetView({ widget }: { widget?: DemoWidget }) {
   if (widget.type === "bar-list") {
     return (
       <div className="mt-3 rounded-xl border border-gray-200 bg-gray-50 p-3">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-gray-500">{widget.title}</p>
+        <p className="text-[11px] font-semibold text-gray-500">{widget.title}</p>
         <div className="mt-3 space-y-3">
           {widget.items.map((item) => (
             <div key={item.label}>
@@ -688,7 +722,7 @@ function DemoWidgetView({ widget }: { widget?: DemoWidget }) {
     }
     return (
       <div className="mt-3 rounded-xl border border-gray-200 bg-white p-3">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-gray-500">{widget.title}</p>
+        <p className="text-[11px] font-semibold text-gray-500">{widget.title}</p>
         <div className="mt-3 space-y-2">
           {widget.items.map((item, index) => (
             <div key={item.label} className={`rounded-xl border px-3 py-2 ${toneClass[item.tone || "good"]}`}>
@@ -709,7 +743,7 @@ function DemoWidgetView({ widget }: { widget?: DemoWidget }) {
   if (widget.type === "action-form") {
     return (
       <div className="mt-3 rounded-xl border border-gray-200 bg-white p-3">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-gray-500">{widget.title}</p>
+        <p className="text-[11px] font-semibold text-gray-500">{widget.title}</p>
         <div className="mt-3 grid gap-2 sm:grid-cols-2">
           {widget.fields.map((field) => (
             <div key={field} className="rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-xs text-gray-500">
@@ -717,9 +751,9 @@ function DemoWidgetView({ widget }: { widget?: DemoWidget }) {
             </div>
           ))}
         </div>
-        <button className="mt-3 rounded-full bg-blue-600 px-4 py-2 text-xs font-semibold text-gray-50 shadow-sm">
+        <span className="mt-3 inline-flex rounded-full bg-blue-600 px-4 py-2 text-xs font-semibold text-gray-50 shadow-sm">
           {widget.cta}
-        </button>
+        </span>
       </div>
     )
   }
@@ -728,7 +762,7 @@ function DemoWidgetView({ widget }: { widget?: DemoWidget }) {
     <div className="mt-3 rounded-xl border border-red-100 bg-red-50 p-3">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-red-700">{widget.title}</p>
+          <p className="text-[11px] font-semibold text-red-700">{widget.title}</p>
           <p className="mt-1 text-2xl font-semibold text-red-900">{widget.score}</p>
         </div>
         <ShieldCheck className="h-5 w-5 text-red-600" />
@@ -854,6 +888,19 @@ export default function HomePage() {
   }, []);
 
   useEffect(() => {
+    const hash = window.location.hash;
+    if (!hash) {
+      return;
+    }
+
+    const frameId = window.requestAnimationFrame(() => {
+      document.getElementById(hash.slice(1))?.scrollIntoView({ block: "start" });
+    });
+
+    return () => window.cancelAnimationFrame(frameId);
+  }, []);
+
+  useEffect(() => {
     const timerIds: number[] = [];
     let cancelled = false;
     const messages = demoConversations[activeDemoIndex].messages;
@@ -947,7 +994,7 @@ export default function HomePage() {
   };
 
   return (
-    <div className="landing-page min-h-screen bg-white text-gray-900">
+    <div className="landing-page min-h-dvh bg-white text-gray-900">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqStructuredData) }} />
       <LandingHeader />
 
@@ -960,15 +1007,14 @@ export default function HomePage() {
                 Inventory + POS + AI in one system
               </div>
               <h1 className="mt-5 text-4xl font-semibold leading-tight text-gray-900 sm:text-5xl">
-                Built for teams that need clean inventory operations at scale.
+                Clear inventory operations as you grow.
               </h1>
               <p className="mt-5 max-w-2xl text-lg text-gray-600">
-                Intera helps you control stock, automate purchasing decisions, and run day-to-day operations without the
-                noise of fragmented tools.
+                Control stock, purchasing, and daily operations from one workspace.
               </p>
               <div className="mt-8 flex flex-wrap items-center gap-3">
-                <Button asChild size="lg">
-                  <ServiceAwareLink href="/accounts">Start free setup <ArrowRight className="h-4 w-4" /></ServiceAwareLink>
+                <Button asChild size="lg" className="active:translate-y-px disabled:opacity-50">
+                  <ServiceAwareLink href="/accounts" className="focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-500">Start free setup <ArrowRight className="h-4 w-4" /></ServiceAwareLink>
                 </Button>
                 {/* Pricing is intentionally hidden until after registration. */}
               </div>
@@ -991,7 +1037,7 @@ export default function HomePage() {
               {...revealCard(1)}
               className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm transition-colors hover:border-blue-300"
             >
-              <p className="text-sm font-semibold text-gray-700">What this unlocks for your team</p>
+                    <p className="text-sm font-semibold text-gray-700">What your team can do</p>
               <div className="mt-5 space-y-4">
                 <motion.div whileHover={liftOnHover} className="rounded-xl border border-gray-100 bg-gray-50 p-4">
                   <p className="text-sm font-medium text-gray-900">Faster inventory decisions</p>
@@ -1022,7 +1068,6 @@ export default function HomePage() {
 
         <section id="capabilities" className="landing-section mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
           <div className="max-w-3xl">
-            <p className="text-sm font-semibold uppercase tracking-wide text-blue-700">Capabilities</p>
             <h2 className="mt-3 text-3xl font-semibold text-gray-900 sm:text-4xl">
               Everything needed to run modern inventory operations.
             </h2>
@@ -1058,7 +1103,6 @@ export default function HomePage() {
           <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
             <div className="grid gap-10 lg:grid-cols-[.85fr_1.15fr] lg:items-end">
               <div className="max-w-2xl">
-                <p className="text-sm font-semibold uppercase tracking-wide text-blue-700">Operational traceability</p>
                 <h2 className="mt-3 text-3xl font-semibold text-gray-900 sm:text-4xl">
                   Follow the whole chain, not just the stock count.
                 </h2>
@@ -1080,7 +1124,7 @@ export default function HomePage() {
                   >
                     <div className="flex items-center justify-between gap-3">
                       <IconComponent className="h-5 w-5 text-blue-700" />
-                      <span className="text-xs font-bold tracking-[0.16em] text-gray-400">{step}</span>
+                      <span className="text-xs font-bold text-gray-400">{step}</span>
                     </div>
                     <h3 className="mt-5 text-lg font-semibold text-gray-900">{title}</h3>
                     <p className="mt-2 text-sm leading-6 text-gray-600">{description}</p>
@@ -1091,11 +1135,71 @@ export default function HomePage() {
           </div>
         </section>
 
+        <section id="in-the-field" className="landing-section border-b border-gray-200 bg-gray-50">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div className="max-w-3xl">
+              <h2 className="mt-3 text-3xl font-semibold text-gray-900 sm:text-4xl">
+                The platform belongs where the work happens.
+              </h2>
+              <p className="mt-4 text-lg text-gray-600">
+                Intera IMS connects the people, places, and decisions behind every operational number.
+              </p>
+            </div>
+
+            <div className="mt-10">
+              <Carousel opts={{ align: "start", loop: false }}>
+                <div className="mb-5 flex items-center justify-between gap-4">
+                  <p className="text-sm font-medium text-gray-500">
+                    Explore how Intera fits into the workday.
+                  </p>
+                  <div className="flex items-center gap-2">
+                    <CarouselPrevious
+                      variant="outline"
+                      className="relative inset-auto h-10 w-10 translate-x-0 translate-y-0 border-gray-200 bg-white text-gray-700 hover:bg-gray-100"
+                    />
+                    <CarouselNext
+                      variant="outline"
+                      className="relative inset-auto h-10 w-10 translate-x-0 translate-y-0 border-gray-200 bg-white text-gray-700 hover:bg-gray-100"
+                    />
+                  </div>
+                </div>
+
+                <CarouselContent className="cursor-grab select-none active:cursor-grabbing">
+                  {fieldStories.map((story, index) => (
+                    <CarouselItem key={story.title} className="md:basis-1/2">
+                      <motion.figure
+                        {...revealCard(index)}
+                        whileHover={liftOnHover}
+                        className="group overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm transition-colors hover:border-blue-300"
+                      >
+                        <div className="relative aspect-[16/9] overflow-hidden bg-gray-950">
+                          <Image
+                            src={story.image}
+                            alt={story.alt}
+                            fill
+                            sizes="(max-width: 768px) 100vw, 50vw"
+                            className="object-cover transition duration-700"
+                          />
+                          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-gray-950/55 via-transparent to-transparent" />
+                        </div>
+                        <figcaption className="p-5">
+                          <h3 className="text-lg font-semibold text-gray-900">{story.title}</h3>
+                          <p className="mt-2 text-sm leading-6 text-gray-600">{story.description}</p>
+                        </figcaption>
+                      </motion.figure>
+                    </CarouselItem>
+                  ))}
+                </CarouselContent>
+              </Carousel>
+            </div>
+          </div>
+        </section>
+
         {/* 
         <section className="border-y border-gray-200 bg-gray-50">
           <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
             <div className="max-w-2xl">
-              <p className="text-sm font-semibold uppercase tracking-wide text-blue-700">Core Capabilities</p>
+              <p className="text-sm font-semibold text-blue-700">Core Capabilities</p>
               <h2 className="mt-3 text-3xl font-semibold text-gray-900 sm:text-4xl">
                 The essentials behind a modern inventory operation.
               </h2>
@@ -1122,7 +1226,7 @@ export default function HomePage() {
         <section id="workflow" className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 bg-gray-50">
           
           <div className="max-w-2xl">
-            <p className="text-sm font-semibold uppercase tracking-wide text-blue-700">Workflow</p>
+            <p className="text-sm font-semibold text-blue-700">Workflow</p>
             <h2 className="mt-3 text-3xl font-semibold text-gray-900 sm:text-4xl">
               A practical rollout path, from setup to scale.
             </h2>
@@ -1147,7 +1251,6 @@ export default function HomePage() {
         <section id="demo" className="landing-demo border-y border-gray-200 bg-gray-50">
           <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
             <div className="max-w-3xl">
-              <p className="text-sm font-semibold uppercase tracking-wide text-blue-700">Conversation Demo</p>
               <h2 className="mt-3 text-3xl font-semibold text-gray-900 sm:text-4xl">
                 See how operators and AI collaborate in real workflows.
               </h2>
@@ -1162,11 +1265,11 @@ export default function HomePage() {
                 whileHover={liftOnHover}
                 className="flex h-[620px] flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm transition-colors hover:border-blue-300 lg:col-span-3 lg:h-[650px]"
               >
-                <div className="flex items-center justify-between bg-gradient-to-r from-blue-600 to-indigo-700 p-4 text-gray-50">
+                <div className="flex items-center justify-between bg-blue-700 p-4 text-gray-50">
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
                       <Bot className="h-5 w-5 shrink-0" />
-                      <span className="truncate text-sm font-semibold uppercase tracking-[0.18em] text-blue-100">
+                      <span className="truncate text-sm font-semibold text-blue-100">
                         Intera operations agent
                       </span>
                       <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${demoConversations[activeDemoIndex].availability === "Coming soon" ? "bg-blue-50 text-blue-700" : "bg-emerald-100 text-emerald-900"}`}>
@@ -1176,7 +1279,7 @@ export default function HomePage() {
                     <p className="mt-2 truncate text-sm text-blue-50/90">
                       {demoConversations[activeDemoIndex].availability === "Coming soon"
                         ? "Planned post-launch feature preview."
-                        : "Demonstration conversation using supported workflows."}
+                      : "Demonstration conversation using supported workflows and illustrative sample data."}
                     </p>
                   </div>
                   <span className="hidden rounded-full border border-white/25 bg-white/10 px-3 py-1 text-xs font-medium sm:inline-flex">
@@ -1186,7 +1289,7 @@ export default function HomePage() {
 
                 <div className="min-h-0 flex-1 overflow-y-auto bg-gray-50 p-4">
                   <div className="mb-4 rounded-2xl border border-gray-200 bg-white px-4 py-3 shadow-sm">
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-gray-400">Workflow</p>
+                    <p className="text-[11px] font-semibold text-gray-400">Workflow</p>
                     <div className="mt-1 flex flex-wrap items-center justify-between gap-2">
                       <div className="flex items-center gap-2">
                         <span className="h-2.5 w-2.5 rounded-full bg-emerald-500" />
@@ -1252,9 +1355,9 @@ export default function HomePage() {
                             <Image src={demoAvatarForRole.assistant} alt="Intera AI" fill sizes="40px" className="object-cover" />
                           </span>
                           <div className="inline-flex items-center gap-1 rounded-2xl rounded-bl-none border border-gray-100 bg-white px-4 py-3 shadow-sm">
-                            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-gray-500" />
-                            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-gray-500 [animation-delay:120ms]" />
-                            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-gray-500 [animation-delay:220ms]" />
+                            <span className="h-1.5 w-1.5 motion-safe:animate-pulse motion-reduce:animate-none rounded-full bg-gray-500" />
+                            <span className="h-1.5 w-1.5 motion-safe:animate-pulse motion-reduce:animate-none rounded-full bg-gray-500 [animation-delay:120ms]" />
+                            <span className="h-1.5 w-1.5 motion-safe:animate-pulse motion-reduce:animate-none rounded-full bg-gray-500 [animation-delay:220ms]" />
                           </div>
                         </motion.div>
                       ) : null}
@@ -1266,7 +1369,7 @@ export default function HomePage() {
                     <div className="rounded-2xl border border-blue-200 bg-blue-50 p-3">
                       <div className="flex items-center justify-between gap-3">
                         <div className="flex min-w-0 items-center gap-2">
-                          <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${isDemoCallConnecting ? "animate-pulse bg-amber-500" : "bg-emerald-500"}`} />
+                          <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${isDemoCallConnecting ? "motion-safe:animate-pulse motion-reduce:animate-none bg-amber-500" : "bg-emerald-500"}`} />
                           <div className="min-w-0">
                             <p className="truncate text-sm font-semibold text-gray-900">
                               {isDemoCallConnecting ? "Connecting to Intera voice agent..." : "Intera voice call connected"}
@@ -1302,9 +1405,9 @@ export default function HomePage() {
                     <div className="flex items-center gap-2">
                       <div className="flex min-h-10 flex-1 items-center rounded-2xl border border-gray-300 bg-gray-100 px-4 py-2 text-sm text-gray-700">
                         {typedDemoText ? (
-                          <span>{typedDemoText}<span className="ml-0.5 inline-block h-4 w-[2px] translate-y-0.5 animate-pulse bg-blue-600" /></span>
+                          <span>{typedDemoText}<span className="ml-0.5 inline-block h-4 w-[2px] translate-y-0.5 motion-safe:animate-pulse motion-reduce:animate-none bg-blue-600" /></span>
                         ) : (
-                          <span className="text-gray-500">Type your operational question...</span>
+                          <span className="text-gray-500">Type your operational question…</span>
                         )}
                       </div>
                       <button type="button" onClick={toggleDemoCall} className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-blue-200 bg-blue-50 text-blue-700 shadow-sm hover:border-blue-300 hover:bg-blue-100" aria-label="Call agent" title="Call agent">
@@ -1344,20 +1447,72 @@ export default function HomePage() {
                   </div>
                 </motion.div>
 
-                <motion.div
-                  {...revealCard(2)}
-                  whileHover={liftOnHover}
-                  className="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm transition-colors hover:border-blue-300"
-                >
-                  <Image
-                    src="/landing/inventory-dashboard.svg"
-                    alt="Inventory dashboard illustration"
-                    width={760}
-                    height={380}
-                    className="w-full rounded-lg border border-gray-100"
-                  />
-                </motion.div>
               </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="agent-connect" className="landing-section border-b border-gray-200 bg-gray-50">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div className="grid gap-10 lg:grid-cols-[.9fr_1.1fr] lg:items-center">
+              <div className="max-w-2xl">
+                <h2 className="mt-3 text-3xl font-semibold text-gray-900 sm:text-4xl">
+                  Work with Intera from the AI tools you already use.
+                </h2>
+                <p className="mt-4 text-lg text-gray-600">
+                  Connect an approved Intera workspace to Codex, Claude, or another MCP-compatible client through the Intera CLI. Ask questions, inspect operations, and run governed workflows without leaving your preferred agent.
+                </p>
+                <div className="mt-6 flex flex-wrap gap-3">
+                  <span className="inline-flex items-center gap-2 rounded-full border border-blue-200 bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-800"><Bot className="h-3.5 w-3.5" /> Codex</span>
+                  <span className="inline-flex items-center gap-2 rounded-full border border-blue-200 bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-800"><Bot className="h-3.5 w-3.5" /> Claude</span>
+                  <span className="inline-flex items-center gap-2 rounded-full border border-blue-200 bg-blue-100 px-3 py-1.5 text-xs font-semibold text-blue-800"><Sparkles className="h-3.5 w-3.5" /> MCP-compatible clients</span>
+                </div>
+                <Link href="/docs/mcp" className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-blue-700 transition hover:text-blue-900 dark:text-blue-300 dark:hover:text-blue-100">
+                  Read the MCP connection guide <ArrowRight className="h-4 w-4" />
+                </Link>
+              </div>
+
+              <motion.div
+                {...revealCard(1)}
+                whileHover={liftOnHover}
+                className="overflow-hidden rounded-3xl border border-blue-200 p-5 text-gray-50 sm:p-7"
+              >
+                <div className="flex items-center justify-between gap-3">
+                  <div>
+                    <p className="text-xs font-semibold text-blue-200">Intera MCP bridge</p>
+                    <p className="mt-2 text-lg font-semibold text-gray-900">A controlled connection to your workspace</p>
+                  </div>
+                  <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-500 to-emerald-300 text-gray-950"><Bot className="h-5 w-5" /></div>
+                </div>
+
+                <div className="mt-7 grid gap-3 sm:grid-cols-3">
+                  {[
+                    { step: "01", title: "Install", text: "Add the Intera CLI." },
+                    { step: "02", title: "Authorize", text: "Choose a workspace." },
+                    { step: "03", title: "Work", text: "Use your AI client." },
+                  ].map((item) => (
+                    <div key={item.step} className="rounded-2xl border border-white/10 bg-white/[0.05] p-4">
+                      <span className="text-[11px] font-bold text-emerald-300">{item.step}</span>
+                      <p className="mt-3 text-sm font-semibold text-gray-900">{item.title}</p>
+                      <p className="mt-1 text-xs leading-5 text-slate-400">{item.text}</p>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="mt-5 grid gap-3 sm:grid-cols-3">
+                  {[
+                    "Workspace-scoped access",
+                    "Safe tools by default",
+                    "Confirmable, auditable actions",
+                  ].map((label) => (
+                    <div key={label} className="flex items-start gap-2 text-xs leading-5 text-slate-300">
+                      <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-300" />
+                      <span>{label}</span>
+                    </div>
+                  ))}
+                </div>
+
+              </motion.div>
             </div>
           </div>
         </section>
@@ -1366,7 +1521,7 @@ export default function HomePage() {
         <section id="pricing" className="landing-pricing border-y border-gray-200 bg-white">
           <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
             <div className="max-w-3xl">
-              <p className="text-sm font-semibold uppercase tracking-wide text-blue-700">Pricing</p>
+              <p className="text-sm font-semibold text-blue-700">Pricing</p>
               <h2 className="mt-3 text-3xl font-semibold text-gray-900 sm:text-4xl">
                 Choose a plan that matches your growth stage.
               </h2>
@@ -1399,7 +1554,6 @@ export default function HomePage() {
         <section id="faq" className="landing-faq">
           <div className="landing-faq-inner mx-auto max-w-5xl px-4 py-16 sm:px-6 lg:px-8">
           <div className="text-center">
-            <p className="text-sm font-semibold uppercase tracking-wide text-blue-700">FAQ</p>
             <h2 className="mt-3 text-3xl font-semibold text-gray-900 sm:text-4xl">Common questions, clear answers.</h2>
           </div>
           <div className="mt-10 grid items-start gap-4 md:grid-cols-2">
@@ -1427,7 +1581,6 @@ export default function HomePage() {
           <section id="waitlist" className="landing-cta bg-blue-700">
             <div className="landing-cta-inner mx-auto grid max-w-7xl gap-8 px-4 py-14 text-gray-50 sm:px-6 lg:grid-cols-[.8fr_1.2fr] lg:items-center lg:px-8">
               <div className="max-w-2xl">
-                <span className="landing-cta-kicker"><Sparkles className="h-3.5 w-3.5" /> Early access</span>
                 <h2 className="mt-5 text-3xl font-semibold sm:text-4xl">The launch date will be announced soon.</h2>
                 <p className="mt-4 max-w-xl text-blue-100">Join the list for the launch announcement and updates about Intera IMS.</p>
               </div>
@@ -1439,7 +1592,6 @@ export default function HomePage() {
           <section className="landing-cta bg-blue-700">
           <div className="landing-cta-inner mx-auto grid max-w-7xl gap-8 px-4 py-14 text-gray-50 sm:px-6 lg:grid-cols-[1.25fr_.75fr] lg:items-center lg:px-8">
             <div className="max-w-2xl">
-              <span className="landing-cta-kicker"><Sparkles className="h-3.5 w-3.5" /> A calmer way to run operations</span>
               <h2 className="mt-5 text-3xl font-semibold sm:text-4xl">Give every stock decision a clearer next move.</h2>
               <p className="mt-4 max-w-xl text-blue-100">Set up your workspace, bring the team into one controlled flow, and let Intera turn daily operational data into confident action.</p>
             </div>

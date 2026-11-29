@@ -143,10 +143,10 @@ export default function McpConnectPage() {
 
   return (
     <main
-      className="relative min-h-screen overflow-hidden bg-[#07111f] px-5 py-8 text-slate-100 sm:px-8 sm:py-14"
+      className="relative min-h-dvh overflow-hidden bg-slate-950 px-5 py-8 text-slate-100 sm:px-8 sm:py-14"
       aria-labelledby="mcp-connect-title"
     >
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_15%_10%,rgba(45,212,191,0.18),transparent_34%),radial-gradient(circle_at_90%_85%,rgba(59,130,246,0.2),transparent_38%)]" />
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-emerald-950/40 via-slate-950 to-blue-950/40" />
       <div className="relative mx-auto max-w-2xl">
         <div className="mb-6 flex items-center justify-between gap-4 px-1">
           <Image
@@ -157,13 +157,12 @@ export default function McpConnectPage() {
             priority
             className="h-10 w-auto object-contain object-left sm:h-12"
           />
-          <span className="rounded-full border border-emerald-300/20 bg-emerald-300/10 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-emerald-200">
+          <span className="rounded-full border border-emerald-300/20 bg-emerald-300/10 px-3 py-1.5 text-[11px] font-semibold text-emerald-200">
             Secure connection
           </span>
         </div>
-        <div className="rounded-[2rem] border border-white/10 bg-white/[0.07] p-6 shadow-[0_24px_90px_rgba(0,0,0,0.32)] backdrop-blur-xl sm:p-10">
-          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-300 to-blue-500 text-xl font-black text-[#07111f] shadow-lg shadow-blue-500/20">I</div>
-          <p className="mt-7 text-xs font-semibold uppercase tracking-[0.2em] text-emerald-300">Intera AI access</p>
+        <div className="rounded-[2rem] border border-white/10 bg-slate-900 p-6 sm:p-10">
+          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-300 to-blue-500 text-xl font-black text-gray-950 shadow-lg shadow-blue-500/20">I</div>
           <h1 id="mcp-connect-title" className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">Connect your workspace</h1>
           <p className="mt-4 max-w-xl text-sm leading-7 text-slate-300">
             Choose the workspace this terminal or AI assistant may use. Your existing Intera permissions still apply, and you can revoke access from your account settings.
@@ -171,7 +170,7 @@ export default function McpConnectPage() {
 
         {loading ? <p className="mt-8 rounded-2xl border border-white/10 bg-white/[0.04] p-4 text-sm text-slate-300" role="status" aria-live="polite">Checking your Intera account…</p> : null}
         {requiresLogin ? (
-            <a className="mt-8 inline-flex rounded-xl bg-gradient-to-r from-emerald-300 to-blue-400 px-5 py-3 text-sm font-semibold text-[#07111f] shadow-lg shadow-blue-500/20 transition hover:brightness-110" href={loginUrl} aria-describedby="mcp-connect-error">
+            <a className="mt-8 inline-flex rounded-xl bg-gradient-to-r from-emerald-300 to-blue-400 px-5 py-3 text-sm font-semibold text-gray-950 shadow-lg shadow-blue-500/20 transition motion-safe:active:translate-y-px focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-300 hover:brightness-110" href={loginUrl} aria-describedby="mcp-connect-error">
             Sign in to continue
           </a>
         ) : null}
@@ -182,19 +181,19 @@ export default function McpConnectPage() {
         ) : null}
         {!loading && !requiresLogin && workspaces.length > 0 ? (
           <div className="mt-8 space-y-3">
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">Available workspaces</p>
+            <p className="text-xs font-semibold text-slate-400">Available workspaces</p>
             {workspaces.map((workspace) => (
               <button
                 key={workspace.id}
                 type="button"
                 onClick={() => setSelectedId(workspace.id)}
                 aria-pressed={selectedId === workspace.id}
-                aria-label={`${workspace.name}${workspace.can_use_agent ? " — AI enabled" : " — permission needed"}`}
+                aria-label={`${workspace.name}${workspace.can_use_agent ? ", AI enabled" : ", permission needed"}`}
                 className={`w-full rounded-2xl border p-4 text-left transition ${selectedId === workspace.id ? "border-emerald-300 bg-emerald-300/10 shadow-lg shadow-emerald-950/20" : "border-white/10 bg-white/[0.03] hover:border-white/25 hover:bg-white/[0.06]"}`}
               >
                 <span className="flex items-center justify-between gap-3">
                   <span className="block font-semibold">{workspace.name}</span>
-                  <span className={`rounded-full px-2 py-1 text-[10px] font-semibold uppercase tracking-wide ${workspace.can_use_agent ? "bg-emerald-300/15 text-emerald-200" : "bg-amber-300/15 text-amber-200"}`}>
+                  <span className={`rounded-full px-2 py-1 text-[10px] font-semibold ${workspace.can_use_agent ? "bg-emerald-300/15 text-emerald-200" : "bg-amber-300/15 text-amber-200"}`}>
                     {workspace.can_use_agent ? "AI enabled" : "Permission needed"}
                   </span>
                 </span>
@@ -208,7 +207,7 @@ export default function McpConnectPage() {
               disabled={!selected?.can_use_agent || busy}
               onClick={approve}
               aria-busy={busy}
-              className="mt-4 w-full rounded-2xl bg-gradient-to-r from-emerald-300 to-blue-400 px-5 py-4 text-sm font-semibold text-[#07111f] shadow-lg shadow-blue-500/20 transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
+              className="mt-4 w-full rounded-2xl bg-gradient-to-r from-emerald-300 to-blue-400 px-5 py-4 text-sm font-semibold text-gray-950 shadow-lg shadow-blue-500/20 transition motion-safe:active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-300 hover:brightness-110"
             >
               {busy ? "Connecting…" : "Allow AI access"}
             </button>

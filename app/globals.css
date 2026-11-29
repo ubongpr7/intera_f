@@ -67,7 +67,24 @@ body {
   scroll-behavior: smooth;
   width: 100%;
   max-width: 100vw;
-  overflow-x: hidden;
+  overflow-x: clip;
+}
+
+:where(a, button, summary, [role="button"], input, textarea, select):focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 3px;
+}
+
+:where(a, button, summary, [role="button"], input, textarea, select):active {
+  outline: none;
+}
+
+:where(button, [role="button"]):not(:disabled) {
+  cursor: pointer;
+}
+
+:where(button, [role="button"]):disabled {
+  cursor: not-allowed;
 }
 
 /* SEO resource hub */
@@ -81,7 +98,7 @@ body {
   --blog-line: rgba(148, 163, 184, 0.16);
   --blog-blue: #8db4ff;
   --blog-green: #79f5b4;
-  min-height: 100vh;
+  min-height: 100dvh;
   background: var(--blog-bg);
   color: var(--blog-ink);
   padding-bottom: 5rem;
@@ -98,6 +115,7 @@ body {
 }
 
 .blog-brand { font-weight: 800; font-size: 1.15rem; letter-spacing: -0.03em; }
+.blog-meta { color: var(--blog-blue); font-size: 0.8rem; font-weight: 700; }
 .blog-brand span { color: #8db4ff; }
 .blog-header nav { display: flex; gap: 1.25rem; color: #adbbd1; font-size: 0.9rem; font-weight: 600; }
 .blog-header nav a:hover { color: #fff; }
@@ -1341,6 +1359,51 @@ html.light .landing-page .text-gray-600,
 html.light .landing-page .text-gray-500,
 html.light .landing-page .text-gray-400 {
   color: #5e6f89 !important;
+}
+
+html.light .landing-page .text-slate-300 {
+  color: #405675 !important;
+}
+
+html.light .landing-page .text-slate-400,
+html.light .landing-page .text-slate-500 {
+  color: #6b7c96 !important;
+}
+
+html.light .landing-page .text-blue-200 {
+  color: #2457d6 !important;
+}
+
+html.light .landing-page .text-blue-800 {
+  color: #1e4fbf !important;
+}
+
+html.light .landing-page .text-emerald-300 {
+  color: #087f62 !important;
+}
+
+html.light .landing-page .text-emerald-100 {
+  color: #166534 !important;
+}
+
+html.light .landing-page .bg-slate-950 .text-emerald-100 {
+  color: #b7f7d8 !important;
+}
+
+html.light .landing-page .bg-slate-950 .text-slate-300 {
+  color: #c7d4e8 !important;
+}
+
+html.light .landing-page .bg-slate-950 .text-slate-400 {
+  color: #9dacc4 !important;
+}
+
+html.light .landing-page .bg-slate-950 .text-blue-200 {
+  color: #9fc0ff !important;
+}
+
+html.light .landing-page .bg-slate-950 .text-emerald-300 {
+  color: #65e6c2 !important;
 }
 
 html.light .landing-page .text-blue-100,

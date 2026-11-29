@@ -64,6 +64,7 @@
     "classnames": "^2.5.1",
     "cookies-next": "^5.1.0",
     "dotenv": "^17.2.1",
+    "embla-carousel-react": "^8.6.0",
     "framer-motion": "^12.23.5",
     "jwt-decode": "^4.0.0",
     "livekit-client": "^2.15.4",

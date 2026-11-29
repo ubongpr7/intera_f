@@ -74,20 +74,20 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
       <LandingHeader />
       <article className="blog-article">
         <Link href="/blog" className="blog-back"><ArrowLeft size={16} /> All resources</Link>
-        <p className="blog-eyebrow">{post.category} · {post.readTime}</p>
         <h1>{post.title}</h1>
+        <p className="blog-meta">{post.category} · {post.readTime}</p>
         <p className="blog-lede">{post.description}</p>
         {post.image ? <Image src={post.image} alt={post.imageAlt || post.title} width={1400} height={800} className="blog-article-image" priority /> : null}
         <div className="blog-byline"><span>By {post.author}</span><span>Published {formatBlogDate(post.publishedAt)}</span><span>Updated {formatBlogDate(post.updatedAt)}</span></div>
         <BlogMarkdown content={post.content} />
       </article>
       <section className="blog-related" aria-labelledby="related-heading">
-        <div className="blog-related-heading"><p className="blog-eyebrow">Keep learning</p><h2 id="related-heading">Related resources</h2></div>
+        <div className="blog-related-heading"><h2 id="related-heading">Related resources</h2></div>
         <div className="blog-related-grid">
           {related.map((item) => <Link className="blog-related-card" href={`/blog/${item.slug}`} key={item.slug}><span>{item.category}</span><strong>{item.title}</strong><ArrowRight size={17} /></Link>)}
         </div>
       </section>
-      <section className="blog-cta blog-cta-article"><div><p className="blog-eyebrow">Ready for clearer operations?</p><h2>See Intera IMS with your workflow.</h2></div><Link className="blog-button" href="/contact">Book a demo <ArrowRight size={17} /></Link></section>
+      <section className="blog-cta blog-cta-article"><div><h2>See Intera IMS with your workflow.</h2></div><Link className="blog-button" href="/contact">Book a demo <ArrowRight size={17} /></Link></section>
     </main>
   );
 }

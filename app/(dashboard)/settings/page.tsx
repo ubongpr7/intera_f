@@ -1,162 +1,204 @@
 "use client"
 
+import { useEffect, useMemo, useState } from "react"
 import Link from "next/link"
 import {
-  Bot,
-  Building2,
-  KeyRound,
-  Settings2,
-  ShieldCheck,
-  Sparkles,
-  Users,
-  Wrench,
+  Bell,
+  Check,
+  ChevronRight,
   CreditCard,
+  LockKeyhole,
+  Mail,
+  ShieldCheck,
+  UserRound,
 } from "lucide-react"
+
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Switch } from "@/components/ui/switch"
+import { useGetCurrentEntitlementsQuery } from "@/redux/features/payment/paymentAPISlice"
+import { useGetLoggedInUserQuery } from "@/redux/features/users/userApiSlice"
 
-const settingAreas = [
-  {
-    title: "Workspace billing and subscription",
-    description: "Owner-only billing setup, active plan, included capabilities, and workspace resource limits.",
-    href: "/subscription",
-    icon: CreditCard,
-  },
-  {
-    title: "Agent settings",
-    description: "Workspace AI configuration, default-agent setup, model selection, and instruction management.",
-    href: "/agent/settings",
-    icon: Bot,
-  },
-  {
-    title: "Workspace profile",
-    description: "Workspace identity, address, social links, and policy setup for the active workspace.",
-    href: "/profile",
-    icon: Building2,
-  },
-  {
-    title: "Staff and roles",
-    description: "Invite staff, review permissions, and control access across the workspace.",
-    href: "/profile/staff",
-    icon: Users,
-  },
-  {
-    title: "Support access",
-    description: "Grant, extend, and revoke temporary workspace access for named support accounts.",
-    href: "/profile/support-access",
-    icon: KeyRound,
-  },
+type NotificationPreferences = {
+  operational: boolean
+  security: boolean
+  product: boolean
+  marketing: boolean
+}
+
+const defaultPreferences: NotificationPreferences = {
+  operational: true,
+  security: true,
+  product: true,
+  marketing: false,
+}
+
+const preferenceRows: Array<{
+  key: keyof NotificationPreferences
+  title: string
+  description: string
+  icon: typeof Bell
+}> = [
+  { key: "operational", title: "Operational activity", description: "Stock alerts, approvals, imports, and workflow updates.", icon: Bell },
+  { key: "security", title: "Security and access", description: "Sign-ins, password changes, and workspace access events.", icon: ShieldCheck },
+  { key: "product", title: "Product updates", description: "Release notes and practical guidance for using Intera IMS.", icon: Mail },
+  { key: "marketing", title: "Product announcements", description: "Occasional news, offers, and company updates.", icon: Mail },
 ]
 
-export default function SettingsHubPage() {
-  return (
-    <div className="settings-hub-workspace mx-auto w-full max-w-[1800px] space-y-6 px-4 py-6 lg:px-8 2xl:px-10">
-      <Card className="settings-hub-hero border-gray-200 bg-white shadow-sm">
-        <CardHeader className="gap-3 p-6 text-left">
-          <div className="inline-flex w-fit items-center gap-2 rounded-full border border-blue-200 bg-blue-50 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-blue-700">
-            <Settings2 className="h-3.5 w-3.5" />
-            Settings Hub
-          </div>
-          <CardTitle className="text-3xl font-semibold tracking-tight text-gray-900">
-            Workspace and application settings
-          </CardTitle>
-          <CardDescription className="max-w-4xl text-sm leading-6 text-gray-600">
-            Use this page as the starting point for workspace-level settings. Billing and subscription setup is
-            owner-only, while product, POS, agent, and other operational workspaces keep their own admin pages.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="grid gap-4 p-6 pt-0 md:grid-cols-3">
-          <div className="rounded-[24px] border border-blue-100 bg-blue-50 px-4 py-4">
-            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-blue-700">Purpose</p>
-            <p className="mt-2 text-lg font-semibold text-slate-900">General settings hub</p>
-          </div>
-          <div className="rounded-[24px] border border-emerald-100 bg-emerald-50 px-4 py-4">
-            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-emerald-700">Agent setup</p>
-            <p className="mt-2 text-lg font-semibold text-slate-900">Moved to /agent/settings</p>
-          </div>
-          <div className="rounded-[24px] border border-violet-100 bg-violet-50 px-4 py-4">
-            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-violet-700">Operational admin</p>
-            <p className="mt-2 text-lg font-semibold text-slate-900">Handled in their own modules</p>
-          </div>
-        </CardContent>
-      </Card>
+const buildInitials = (firstName?: string, lastName?: string, email?: string) => {
+  const parts = [firstName, lastName].filter(Boolean).map((part) => `${part}`.trim())
+  if (parts.length) return parts.slice(0, 2).map((part) => part[0]?.toUpperCase()).join("")
+  return email?.trim().charAt(0).toUpperCase() || "U"
+}
 
-      <div className="grid gap-4 xl:grid-cols-3">
-        {settingAreas.map((item) => {
-          const Icon = item.icon
-          return (
-            <Card key={item.title} className="settings-hub-area border-gray-200 bg-white shadow-sm">
-              <CardHeader className="p-6 text-left">
-                <div className="flex items-center justify-between gap-3">
-                  <div className="rounded-2xl bg-gray-50 p-3 text-blue-700">
-                    <Icon className="h-5 w-5" />
-                  </div>
-                  <div className="rounded-full border border-gray-200 bg-gray-50 px-3 py-1 text-[11px] font-semibold uppercase tracking-wide text-gray-500">
-                    Settings area
+const formatDate = (value?: string | Date | null) => {
+  if (!value) return "Not set"
+  return new Intl.DateTimeFormat(undefined, { dateStyle: "medium" }).format(new Date(value))
+}
+
+export default function SettingsHubPage() {
+  const { data: user, isLoading: isUserLoading } = useGetLoggedInUserQuery()
+  const { data: entitlements, isLoading: isBillingLoading } = useGetCurrentEntitlementsQuery()
+  const [preferences, setPreferences] = useState<NotificationPreferences>(defaultPreferences)
+
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem("intera-notification-preferences")
+      if (!saved) return
+      // Load browser-local preferences after hydration to avoid server/client markup drift.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setPreferences({ ...defaultPreferences, ...JSON.parse(saved) })
+    } catch {
+      // Keep defaults when browser storage is unavailable or malformed.
+    }
+  }, [])
+
+  const updatePreference = (key: keyof NotificationPreferences, checked: boolean) => {
+    setPreferences((current) => {
+      const next = { ...current, [key]: checked }
+      try {
+        window.localStorage.setItem("intera-notification-preferences", JSON.stringify(next))
+      } catch {
+        // The control remains usable when browser storage is unavailable.
+      }
+      return next
+    })
+  }
+
+  const displayName = useMemo(
+    () => [user?.first_name, user?.last_name].filter(Boolean).join(" ").trim() || user?.email || "Intera user",
+    [user?.email, user?.first_name, user?.last_name],
+  )
+  const initials = buildInitials(user?.first_name, user?.last_name, user?.email)
+  const plan = entitlements?.subscription?.plan
+  const subscriptionStatus = entitlements?.subscription?.pending_cancellation ? "Scheduled to end" : entitlements?.subscription?.status === "TRIAL" ? "Trial" : "Active"
+
+  return (
+    <div className="settings-page mx-auto w-full max-w-[1440px] space-y-6 px-4 py-6 lg:px-8">
+      <header className="flex flex-col gap-5 border-b border-slate-200 pb-6 dark:border-slate-800 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p className="text-sm font-semibold text-blue-600 dark:text-blue-300">Account settings</p>
+          <h1 className="mt-2 text-3xl font-semibold tracking-tight text-slate-950 dark:text-white sm:text-4xl">Make Intera work your way.</h1>
+          <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-600 dark:text-slate-400">Keep your identity, notifications, and workspace billing in one place.</p>
+        </div>
+        <Badge variant="outline" className="w-fit border-emerald-300 bg-emerald-50 text-emerald-700 dark:border-emerald-400/40 dark:bg-emerald-400/10 dark:text-emerald-300">
+          <Check className="mr-1.5 h-3.5 w-3.5" /> Account protected
+        </Badge>
+      </header>
+
+      <div className="grid gap-6 lg:grid-cols-[220px_minmax(0,1fr)] lg:items-start">
+        <aside className="lg:sticky lg:top-24">
+          <nav aria-label="Settings sections" className="rounded-2xl border border-slate-200 bg-white p-2 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+            {[
+              ["profile", "Profile", UserRound],
+              ["notifications", "Notifications", Bell],
+              ["billing", "Billing", CreditCard],
+            ].map(([id, label, Icon]) => {
+              const SectionIcon = Icon as typeof UserRound
+              return (
+                <a key={id as string} href={`#${id}`} className="flex min-h-11 items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white">
+                  <SectionIcon className="h-4 w-4" />
+                  {label as string}
+                </a>
+              )
+            })}
+          </nav>
+          <div className="mt-4 rounded-2xl border border-blue-200/70 bg-blue-50/70 p-4 dark:border-blue-400/20 dark:bg-blue-400/10">
+            <LockKeyhole className="h-4 w-4 text-blue-600 dark:text-blue-300" />
+            <p className="mt-3 text-sm font-semibold text-slate-900 dark:text-white">Need workspace controls?</p>
+            <p className="mt-1 text-xs leading-5 text-slate-600 dark:text-slate-400">Manage staff, locations, and agent access from their dedicated admin pages.</p>
+            <Link href="/profile/staff" className="mt-3 inline-flex items-center text-xs font-semibold text-blue-700 hover:text-blue-900 dark:text-blue-300 dark:hover:text-blue-200">Open workspace controls <ChevronRight className="ml-1 h-3.5 w-3.5" /></Link>
+          </div>
+        </aside>
+
+        <main className="min-w-0 space-y-6">
+          <section id="profile" aria-labelledby="profile-heading">
+            <Card className="overflow-hidden border-slate-200 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+              <CardHeader className="border-b border-slate-200 bg-slate-50/70 dark:border-slate-800 dark:bg-slate-900/70 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                  <CardTitle id="profile-heading" className="text-xl text-slate-950 dark:text-white">Your profile</CardTitle>
+                  <CardDescription className="mt-2">The identity other people see across your Intera workspace.</CardDescription>
+                </div>
+                <Button asChild variant="outline" className="w-fit"><Link href="/user/settings">Edit profile <ChevronRight className="h-4 w-4" /></Link></Button>
+              </CardHeader>
+              <CardContent className="grid gap-6 p-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)]">
+                <div className="flex items-center gap-4">
+                  <Avatar className="h-16 w-16 border border-slate-200 dark:border-slate-700">
+                    <AvatarImage src={user?.picture ?? undefined} alt={displayName} />
+                    <AvatarFallback className="bg-slate-900 text-lg font-semibold text-white dark:bg-blue-600">{initials}</AvatarFallback>
+                  </Avatar>
+                  <div className="min-w-0">
+                    {isUserLoading ? <div className="h-5 w-36 animate-pulse rounded bg-slate-200 dark:bg-slate-800" /> : <p className="truncate text-lg font-semibold text-slate-950 dark:text-white">{displayName}</p>}
+                    <p className="mt-1 truncate text-sm text-slate-500 dark:text-slate-400">{user?.role || "Workspace member"}</p>
                   </div>
                 </div>
-                <CardTitle className="mt-4 text-2xl tracking-tight text-gray-900">{item.title}</CardTitle>
-                <CardDescription className="mt-2 text-sm leading-6 text-gray-600">
-                  {item.description}
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="p-6 pt-0">
-                <Button asChild className="w-full justify-between">
-                  <Link href={item.href}>
-                    Open
-                    <Sparkles className="h-4 w-4" />
-                  </Link>
-                </Button>
+                <dl className="grid gap-4 sm:grid-cols-2">
+                  <div><dt className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Email</dt><dd className="mt-1 truncate text-sm font-medium text-slate-900 dark:text-slate-100">{user?.email || "Not available"}</dd></div>
+                  <div><dt className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Phone</dt><dd className="mt-1 text-sm font-medium text-slate-900 dark:text-slate-100">{user?.phone || "Not added"}</dd></div>
+                  <div><dt className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Security</dt><dd className="mt-1 text-sm font-medium text-slate-900 dark:text-slate-100">{user?.mfa_enabled || user?.has_setup_mfa ? "MFA enabled" : "Password protected"}</dd></div>
+                  <div><dt className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Member since</dt><dd className="mt-1 text-sm font-medium text-slate-900 dark:text-slate-100">{formatDate(user?.date_joined)}</dd></div>
+                </dl>
               </CardContent>
             </Card>
-          )
-        })}
-      </div>
+          </section>
 
-      <Card className="settings-hub-domain border-gray-200 shadow-sm">
-        <CardHeader className="p-6 text-left">
-          <CardTitle className="flex items-center gap-2 text-xl text-gray-900">
-            <ShieldCheck className="h-5 w-5 text-blue-600" />
-            Settings are being separated by domain
-          </CardTitle>
-          <CardDescription className="text-sm leading-6 text-gray-600">
-            This cleanup keeps each admin area focused. POS, remittance, agent setup, and other operational modules now
-            live in their own workspaces instead of being mixed into one page.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="flex flex-wrap gap-3 p-6 pt-0">
-          <Button asChild variant="outline">
-            <Link href="/agent/settings">
-              <Bot className="mr-2 h-4 w-4" />
-              Open agent settings
-            </Link>
-          </Button>
-          <Button asChild variant="outline">
-            <Link href="/profile">
-              <Building2 className="mr-2 h-4 w-4" />
-              Open company profile
-            </Link>
-          </Button>
-          <Button asChild variant="outline">
-            <Link href="/profile/staff">
-              <Users className="mr-2 h-4 w-4" />
-              Open staff and roles
-            </Link>
-          </Button>
-          <Button asChild variant="outline">
-            <Link href="/profile/support-access">
-              <KeyRound className="mr-2 h-4 w-4" />
-              Open support access
-            </Link>
-          </Button>
-          <Button asChild variant="outline">
-            <Link href="/settings">
-              <Wrench className="mr-2 h-4 w-4" />
-              Stay on settings hub
-            </Link>
-          </Button>
-        </CardContent>
-      </Card>
+          <section id="notifications" aria-labelledby="notifications-heading">
+            <Card className="border-slate-200 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+              <CardHeader>
+                <div className="flex items-start justify-between gap-4">
+                  <div><CardTitle id="notifications-heading" className="text-xl text-slate-950 dark:text-white">Notification preferences</CardTitle><CardDescription className="mt-2">Choose which updates you want to see while you work.</CardDescription></div>
+                  <Bell className="h-5 w-5 shrink-0 text-blue-600 dark:text-blue-300" />
+                </div>
+              </CardHeader>
+              <CardContent className="space-y-1 px-6 pb-6">
+                {preferenceRows.map(({ key, title, description, icon: Icon }) => (
+                  <div key={key} className="flex items-center justify-between gap-4 rounded-2xl border border-transparent px-3 py-4 transition-colors hover:border-slate-200 hover:bg-slate-50 dark:hover:border-slate-700 dark:hover:bg-slate-800/60">
+                    <div className="flex min-w-0 items-start gap-3"><Icon className="mt-0.5 h-4 w-4 shrink-0 text-slate-500 dark:text-slate-400" /><div className="min-w-0"><p className="text-sm font-semibold text-slate-900 dark:text-slate-100">{title}</p><p className="mt-1 text-sm leading-5 text-slate-500 dark:text-slate-400">{description}</p></div></div>
+                    <Switch checked={preferences[key]} onCheckedChange={(checked) => updatePreference(key, checked)} aria-label={`Toggle ${title}`} />
+                  </div>
+                ))}
+                <p className="pt-3 text-xs text-slate-500 dark:text-slate-400" role="status">Preferences are saved in this browser.</p>
+              </CardContent>
+            </Card>
+          </section>
+
+          <section id="billing" aria-labelledby="billing-heading">
+            <Card className="border-slate-200 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+              <CardHeader className="border-b border-slate-200 dark:border-slate-800 sm:flex-row sm:items-center sm:justify-between">
+                <div><CardTitle id="billing-heading" className="text-xl text-slate-950 dark:text-white">Billing and plan</CardTitle><CardDescription className="mt-2">Review your current workspace plan and payment settings.</CardDescription></div>
+                <Button asChild className="w-fit"><Link href="/subscription">Manage billing <ChevronRight className="h-4 w-4" /></Link></Button>
+              </CardHeader>
+              <CardContent className="grid gap-4 p-6 sm:grid-cols-3">
+                <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-800/70"><p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Current plan</p><p className="mt-2 text-lg font-semibold text-slate-950 dark:text-white">{isBillingLoading ? "Loading…" : plan?.name || "No plan selected"}</p></div>
+                <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-800/70"><p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Status</p><p className="mt-2 text-lg font-semibold text-slate-950 dark:text-white">{isBillingLoading ? "Loading…" : entitlements?.subscription ? subscriptionStatus : "Not configured"}</p></div>
+                <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-800/70"><p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Access through</p><p className="mt-2 text-lg font-semibold text-slate-950 dark:text-white">{isBillingLoading ? "Loading…" : formatDate(entitlements?.subscription?.access_until || entitlements?.subscription?.current_period_end)}</p></div>
+              </CardContent>
+            </Card>
+          </section>
+        </main>
+      </div>
     </div>
   )
 }

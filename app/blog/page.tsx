@@ -1,7 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import type { Metadata } from "next";
-import { ArrowRight, BookOpen, CheckCircle2 } from "lucide-react";
+import { ArrowRight, CheckCircle2 } from "lucide-react";
 import { getAllBlogPosts } from "@/lib/blog";
 import { DEFAULT_BRAND_AVATAR_SRC } from "@/lib/brandAssets";
 import { LandingHeader } from "@/components/landing/LandingHeader";
@@ -30,18 +30,17 @@ export default function BlogIndexPage() {
       <LandingHeader />
 
       <section className="blog-hero">
-        <p className="blog-eyebrow"><BookOpen size={16} /> Intera IMS resources</p>
         <h1>Run a clearer stock operation.</h1>
         <p>
-          Practical guides for Nigerian retailers, distributors, warehouses, and teams that need to know what is in stock, what is selling, and what to reorder next.
+          Practical guides for teams that need clearer stock, sales, and replenishment decisions.
         </p>
       </section>
 
       {featured && (
         <section className="blog-featured-card" aria-labelledby="featured-article">
           <div>
-            <p className="blog-eyebrow">Start here · {featured.category}</p>
             <h2 id="featured-article">{featured.title}</h2>
+            <p className="blog-meta">{featured.category}</p>
             <p>{featured.description}</p>
             <Link className="blog-button" href={`/blog/${featured.slug}`}>
               Read the guide <ArrowRight size={17} />
@@ -60,7 +59,6 @@ export default function BlogIndexPage() {
 
       <section className="blog-cta">
         <div>
-          <p className="blog-eyebrow">See the product in context</p>
           <h2>Know your stock before it becomes a problem.</h2>
           <p>Intera IMS brings inventory, POS, purchasing, reporting, and accountability into one workspace.</p>
         </div>
