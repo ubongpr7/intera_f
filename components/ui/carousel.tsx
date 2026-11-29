@@ -154,10 +154,56 @@ const CarouselContent = React.forwardRef<
   HTMLDivElement,
   React.HTMLAttributes<HTMLDivElement>
 >(({ className, ...props }, ref) => {
-  const { carouselRef, orientation } = useCarousel()
+  const { carouselRef, api, orientation } = useCarousel()
+  const wheelDelta = React.useRef(0)
+  const wheelLocked = React.useRef(false)
+  const wheelUnlockTimer = React.useRef<number | null>(null)
+
+  React.useEffect(() => {
+    return () => {
+      if (wheelUnlockTimer.current !== null) {
+        window.clearTimeout(wheelUnlockTimer.current)
+      }
+    }
+  }, [])
+
+  const handleWheel = React.useCallback(
+    (event: React.WheelEvent<HTMLDivElement>) => {
+      if (orientation !== "horizontal" || Math.abs(event.deltaX) <= Math.abs(event.deltaY)) {
+        return
+      }
+
+      event.preventDefault()
+      wheelDelta.current += event.deltaX
+
+      if (wheelLocked.current || Math.abs(wheelDelta.current) < 24) {
+        return
+      }
+
+      const direction = wheelDelta.current > 0 ? "next" : "prev"
+      wheelDelta.current = 0
+      wheelLocked.current = true
+
+      if (direction === "next") {
+        api?.scrollNext()
+      } else {
+        api?.scrollPrev()
+      }
+
+      wheelUnlockTimer.current = window.setTimeout(() => {
+        wheelLocked.current = false
+        wheelUnlockTimer.current = null
+      }, 450)
+    },
+    [api, orientation]
+  )
 
   return (
-    <div ref={carouselRef} className="overflow-hidden">
+    <div
+      ref={carouselRef}
+      onWheel={handleWheel}
+      className="overflow-hidden overscroll-x-contain [touch-action:pan-y_pinch-zoom]"
+    >
       <div
         ref={ref}
         className={cn(

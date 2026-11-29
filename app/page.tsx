@@ -29,6 +29,7 @@ import {
   ShieldCheck,
   Sparkles,
   Sun,
+  UserRound,
   Users2,
   Volume2,
   WifiOff,
@@ -251,6 +252,66 @@ const fieldStories = [
     description: "Turn stock, sales, and audit activity into evidence your team can understand and act on.",
     image: "/landing/interaims-context/audit-ai.png",
     alt: "Operations team reviewing inventory audit information",
+  },
+  {
+    title: "Receive with confidence",
+    description: "Scan incoming cartons and confirm quantities against purchase orders before stock enters the operation.",
+    image: "/landing/interaims-context/receiving-inventory.png",
+    alt: "Inventory staff receiving cartons and scanning a shipment in a warehouse",
+  },
+  {
+    title: "Pick with precision",
+    description: "Give warehouse teams a clearer picking flow with scan-ready product and order context.",
+    image: "/landing/interaims-context/warehouse-picking.png",
+    alt: "Warehouse worker scanning products while picking an order",
+  },
+  {
+    title: "Act before stock runs out",
+    description: "Spot low-stock pressure early and make replenishment decisions while the shelf still has momentum.",
+    image: "/landing/interaims-context/low-stock-decision.png",
+    alt: "Store manager reviewing low stock on a tablet beside retail shelves",
+  },
+  {
+    title: "Plan the next purchase",
+    description: "Review supplier orders, delivery timing, and replenishment quantities from one operational view.",
+    image: "/landing/interaims-context/supplier-purchasing.png",
+    alt: "Operations team reviewing supplier orders and delivery information",
+  },
+  {
+    title: "Compare every location",
+    description: "See how stores and branches are performing together so management can respond with context.",
+    image: "/landing/interaims-context/multi-location-management.png",
+    alt: "Business operators comparing multiple retail locations on a laptop",
+  },
+  {
+    title: "Connect ingredients to output",
+    description: "Record raw materials, production work, and finished goods without losing the relationship between them.",
+    image: "/landing/interaims-context/manufacturing-recipes.png",
+    alt: "Production staff measuring ingredients and recording finished goods",
+  },
+  {
+    title: "Handle returns clearly",
+    description: "Process customer returns with the transaction, item condition, and stock impact visible together.",
+    image: "/landing/interaims-context/returns-processing.png",
+    alt: "Retail associate helping a customer with a product return",
+  },
+  {
+    title: "Trace the change",
+    description: "Review operational evidence and understand what changed, where it happened, and who made the change.",
+    image: "/landing/interaims-context/audit-investigation.png",
+    alt: "Operations manager reviewing audit evidence on a laptop in a warehouse",
+  },
+  {
+    title: "Keep the team aligned",
+    description: "Bring store and warehouse teams around the same operational picture before the next decision is made.",
+    image: "/landing/interaims-context/team-collaboration.png",
+    alt: "Retail and warehouse team collaborating around inventory information",
+  },
+  {
+    title: "Ask operations in plain language",
+    description: "Let operators ask questions naturally and use the resulting operational view to decide what happens next.",
+    image: "/landing/interaims-context/ai-operations-assistant.png",
+    alt: "Inventory operators reviewing an AI-assisted operations dashboard",
   },
 ];
 
@@ -877,7 +938,6 @@ export default function HomePage() {
   */
   const demoAvatarForRole = {
     assistant: isDarkMode ? "/assets/img/favicons/brand-mark-dark-128.png" : "/assets/img/favicons/brand-mark-light-128.png",
-    user: "/assets/intera/intera-mark-dark-128.png",
   } as const;
   useEffect(() => {
     const intervalId = window.setInterval(() => {
@@ -1338,8 +1398,11 @@ export default function HomePage() {
                               {!isUser ? <DemoWidgetView widget={message.widget} /> : null}
                             </div>
                             {isUser ? (
-                              <span className="relative h-10 w-10 shrink-0 overflow-hidden rounded-full border border-blue-200 bg-blue-600 shadow-sm">
-                                <Image src={demoAvatarForRole.user} alt="Store operator" fill sizes="40px" className="object-cover" />
+                              <span
+                                aria-label="Store operator"
+                                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-500 shadow-sm"
+                              >
+                                <UserRound aria-hidden="true" className="h-5 w-5" strokeWidth={1.8} />
                               </span>
                             ) : null}
                           </motion.div>
